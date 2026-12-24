@@ -1,9 +1,13 @@
 # Deep audio-visual experiment
 
-Upload the experiment's original scripts here:
+Upload the main Python files and dependency list one level above this folder:
 
-- `av_emotion.py`
-- `train.py`
-- `requirements.txt`
+- `experiments/deep_audio_visual/av_emotion.py`
+- `experiments/deep_audio_visual/train.py`
+- `experiments/deep_audio_visual/requirements.txt`
 
-Upload the scheduler launcher as `run.sh` in this same directory. We can reorganize it into a dedicated scripts subdirectory after reviewing its contents.
+Upload the scheduler launcher here:
+
+- `experiments/deep_audio_visual/scripts/run.sh`
+
+Keep the original filenames. We will review the scripts before making any code changes.
