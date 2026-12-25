@@ -12,7 +12,7 @@
 #SBATCH --mem=217086
 
 # Example usage:
-# sbatch scripts/run.sh
+# mkdir -p slurm_log && sbatch experiments/deep_audio_visual/scripts/run.sh
 
 #====================SLURM LOG===================
 # 2026/08/10:
