@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=ac_ex4
+#SBATCH --job-name=av-emotion
 #SBATCH --account=project_2020210
 #SBATCH --partition=gpumedium
 #SBATCH --time=00:15:00
