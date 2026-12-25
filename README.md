@@ -344,7 +344,7 @@ SLURM writes standard output and error logs under `slurm_log/`. The training scr
 - The classical notebooks use prepared feature matrices for parts of their workflows; they are not a single end-to-end application that automatically processes arbitrary raw recordings.
 - The deep audio-visual model freezes both pretrained encoders and trains only the fusion/classification MLP.
 - The reported metrics belong to their stated evaluation protocols. In particular, the 98% fixed-split fusion accuracy and 93% LOSO average are different evaluations and should not be compared as if they were the same split.
-- This repository is an experimental research and engineering project, not a production-ready emotion assessment system. Emotion labels are task-specific model predictions and should not be treated as reliable judgments of a person's internal state.
+- This project is intended for research and experimentation. Its predictions reflect patterns learned from the datasets and should not be interpreted as definitive assessments of human emotions.
 
 ## References and acknowledgements
 
