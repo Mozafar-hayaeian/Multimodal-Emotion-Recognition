@@ -34,7 +34,7 @@ These values are transcribed from the submitted assignment report.
 | 9 | 64.00% | 19 | 60.67% |
 | 10 | 61.33% | 20 | 62.00% |
 
-The best validation accuracy was **68.67% at epoch 7**. The report records a training accuracy of **94.56% at epoch 20** and a best-checkpoint selection at epoch 7.
+The best validation accuracy was **68.67% at epoch 7**. The report records a training accuracy of **94.56% at epoch 20** and a best-checkpoint selection at epoch 7.\n\n![Validation accuracy across 20 epochs](../figures/deep-audio-visual-validation-accuracy.svg)
 
 ## Validation classification metrics
 
