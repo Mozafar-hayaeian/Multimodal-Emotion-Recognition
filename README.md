@@ -35,7 +35,7 @@ The first three components use a two-class **happy vs. sadness** setting. The de
 - [Repository structure](#repository-structure)
 - [Getting started](#getting-started)
 - [Running the notebooks](#running-the-notebooks)
-- [Running the deep audio-visual experiment](#running-the-deep-audio-visual-experiment)
+- [Deep audio-visual experiment on CSC Roihu](#deep-audio-visual-experiment-on-csc-roihu)
 - [Data and pretrained assets](#data-and-pretrained-assets)
 - [Limitations and scope](#limitations-and-scope)
 - [References and acknowledgements](#references-and-acknowledgements)
@@ -47,7 +47,7 @@ The project progresses from individual modalities to multimodal learning:
 1. **Facial analysis:** detect facial landmarks, align and crop the face, extract Local Binary Pattern features, and classify expressions.
 2. **Speech analysis:** derive MFCC and prosodic representations, including short-time energy and fundamental frequency, and evaluate separate classifiers.
 3. **Feature-level fusion:** reduce visual and audio feature dimensions with PCA, concatenate the representations, and train a classifier. A leave-one-subject-out protocol is also used to assess subject-independent performance.
-4. **Deep audio-visual learning:** sample video frames and process the audio stream with pretrained encoders, combine their representations, and train a lightweight classification head.
+4. **Deep audio-visual learning:** use a separate deep-learning pipeline on the CSC Roihu supercomputer. The pipeline loads RAVDESS_AV, samples video frames, extracts audio and visual embeddings with pretrained encoders, fuses the embeddings, and trains a classification head on a GPU. The execution environment, SLURM submission process, and recorded experiment are described in [the supercomputer run guide](docs/deep-audio-visual-supercomputer-run.md).
 
 ## Methods and implementation
 
@@ -88,9 +88,9 @@ The deep learning component uses the `mteb/RAVDESS_AV` dataset and combines two 
 - **Audio:** Wav2Vec2 (`facebook/wav2vec2-base`), processing audio at 16 kHz with masked temporal mean pooling.
 - **Fusion and classification:** concatenated audio/video embeddings are passed to an MLP with LayerNorm, two hidden layers, ReLU activations, and dropout.
 - **Training strategy:** both pretrained encoders are frozen; only the 923,400-parameter MLP is trained.
-- **Compute:** CUDA on the CSC Roihu supercomputer.
+- **Compute environment:** the completed training run was performed on the CSC Roihu supercomputer using a SLURM batch job and a CUDA-enabled NVIDIA GH200 GPU.
 
-The experiment contains 1,440 clips across eight classes: angry, calm, disgust, fearful, happy, neutral, sad, and surprised. The subject-independent split contains 1,140 training, 150 validation, and 150 test clips.
+The experiment contains 1,440 clips across eight classes: angry, calm, disgust, fearful, happy, neutral, sad, and surprised. The subject-independent split contains 1,140 training, 150 validation, and 150 test clips. See the [CSC Roihu execution guide](docs/deep-audio-visual-supercomputer-run.md) for the concrete workflow and resource configuration.
 
 ## Results
 
@@ -197,6 +197,7 @@ The repository includes representative outputs from the feature extraction and m
 │   ├── feature-matrices/       # Supporting .mat feature matrices
 │   └── mean.csv
 ├── docs/
+│   ├── deep-audio-visual-supercomputer-run.md
 │   └── images/                 # Supporting input image
 ├── experiments/
 │   └── deep_audio_visual/
@@ -219,6 +220,7 @@ The repository includes representative outputs from the feature extraction and m
 │   └── deep_learning/
 │       ├── av_emotion.py
 │       └── train.py
+├── tests/
 └── README.md
 ```
 
@@ -229,8 +231,9 @@ The repository includes representative outputs from the feature extraction and m
 The classical notebooks and deep audio-visual experiment use separate dependency sets.
 
 - Python 3.10 is the main environment for the classical notebooks.
+- Install the classical dependencies from the repository-root `requirements.txt`.
+- The deep audio-visual component has its own environment and dependency file at `experiments/deep_audio_visual/requirements.txt`.
 - Jupyter Notebook or JupyterLab is required to run the notebooks.
-- The deep audio-visual component requires PyTorch, Transformers, Hugging Face Datasets, and video/audio decoding libraries. Its dependencies are listed separately.
 
 Clone the repository:
 
@@ -241,13 +244,11 @@ cd Multimodal-Emotion-Recognition
 
 ### Classical notebooks
 
-Install the libraries used by the notebooks in a Python 3.10 environment. The notebooks use NumPy, SciPy, pandas, Matplotlib, scikit-learn, scikit-image, dlib, librosa, and python_speech_features.
+Create and activate a Python 3.10 environment, then install the classical dependencies:
 
 ```bash
 python -m venv .venv
 ```
-
-Activate the environment, then install the dependencies:
 
 ```bash
 # Linux / macOS
@@ -255,10 +256,14 @@ source .venv/bin/activate
 
 # Windows PowerShell
 .venv\Scripts\Activate.ps1
-
-python -m pip install --upgrade pip
-python -m pip install numpy scipy pandas matplotlib scikit-learn scikit-image dlib librosa python_speech_features jupyter
 ```
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+On Windows, installing `dlib` may require a compatible wheel or a Conda package. If pip cannot build it, install it in the environment using Conda (for example, from conda-forge) before running the facial notebook.
 
 Launch Jupyter from the `notebooks/` directory so the notebooks' relative paths resolve to the repository's `src/`, `data/`, `docs/`, and `models/` directories:
 
@@ -267,7 +272,7 @@ cd notebooks
 jupyter lab
 ```
 
-Open the notebooks in numerical order. They load the supporting feature matrices from `data/feature-matrices/`.
+Open the notebooks in numerical order.
 
 ### Deep audio-visual environment
 
@@ -277,7 +282,7 @@ Create a separate environment for the deep learning component. Install the depen
 python -m venv .venv-av
 ```
 
-Activate the environment and run:
+Activate the environment, then run:
 
 ```bash
 python -m pip install --upgrade pip
@@ -300,29 +305,30 @@ The notebooks use the feature matrices stored in `data/feature-matrices/`. The f
 models/face-landmarks/shape_predictor_68_face_landmarks.dat
 ```
 
-See [the model directory notes](models/face-landmarks/README.md) before obtaining or redistributing the predictor. The model's original terms must be respected.
+The predictor is tracked with Git LFS. After cloning, install Git LFS and run `git lfs pull` if the model file is only an LFS pointer. See [the model directory notes](models/face-landmarks/README.md) before obtaining or redistributing the predictor.
 
-## Running the deep audio-visual experiment
+## Deep audio-visual experiment on CSC Roihu
 
-From the repository root, the training script can be launched with:
+The deep audio-visual component was trained as a batch job on the **CSC Roihu supercomputer**, rather than in a local Jupyter session. The repository includes the training code and the SLURM submission script used to configure the run.
 
-```bash
-python src/deep_learning/train.py --epochs 20 --batch-size 8 --num-frames 8 --subject-independent
-```
+At a high level, the workflow was:
 
-Useful options include:
+1. **Prepare the compute environment:** request a GPU node through SLURM and load the CSC PyTorch module.
+2. **Access the data and pretrained weights:** use the RAVDESS_AV dataset from a local scratch dataset directory and cache the pretrained SigLIP2 and Wav2Vec2 weights through Hugging Face.
+3. **Submit the training job:** create the log directory and submit `experiments/deep_audio_visual/scripts/run.sh` with `sbatch`.
+4. **Run the training pipeline:** `src/deep_learning/train.py` creates a subject-independent train/validation/test split, samples eight video frames per clip, processes audio at 16 kHz, extracts frozen encoder representations, concatenates them, and optimizes the MLP classifier.
+5. **Save and evaluate the model:** the script saves the best validation checkpoint and evaluates that selected checkpoint on the test split. The recorded metrics and experiment history are summarized in the results report.
 
-- `--dataset-path`: local dataset directory or Hugging Face dataset ID. Defaults to `mteb/RAVDESS_AV`.
-- `--cache-dir`: Hugging Face cache directory.
-- `--output-dir`: checkpoint output directory.
-- `--device`: computation device; CUDA is selected automatically when available.
+The checked-in SLURM script records the original resource configuration: one NVIDIA GH200 GPU, 32 CPUs, approximately 217 GB of requested memory, and a 15-minute job time limit. It also contains CSC allocation and scratch paths from the original environment; these values are specific to that allocation and must be replaced with valid paths and account settings when running under another CSC project.
 
-For the original CSC environment, the repository includes [a SLURM submission script](experiments/deep_audio_visual/scripts/run.sh). Review its account, partition, resource, and dataset paths for your own CSC project allocation before submitting. The script expects a `slurm_log/` directory in the repository root:
+To submit a new run in the original environment, first review the account, partition, dataset, and cache paths in the script. Then run:
 
 ```bash
 mkdir -p slurm_log
 sbatch experiments/deep_audio_visual/scripts/run.sh
 ```
+
+SLURM writes standard output and error logs under `slurm_log/`. The training script writes its checkpoint and label metadata to the configured output directory. The completed run documented in this repository has already been executed; rerunning it is not required to inspect the recorded results. For a detailed explanation of the environment and execution sequence, see [the CSC Roihu run guide](docs/deep-audio-visual-supercomputer-run.md).
 
 ## Data and pretrained assets
 
