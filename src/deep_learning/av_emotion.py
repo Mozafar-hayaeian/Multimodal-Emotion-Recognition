@@ -433,58 +433,47 @@ def _actor_from_video(video_field: Any) -> Optional[int]:
 
 
 def make_split(ds, val_ratio: float = 0.2, seed: int = 42, subject_independent: bool = False):
-    """Return (train_indices, val_indices, is_subject_independent).
+    """Return train, validation, test indices and whether the split is actor-disjoint.
 
-    subject_independent=True keeps all clips of an actor on the same side of the
-    split (the standard, harder RAVDESS protocol) when actor ids are recoverable
-    from the video filenames; otherwise it falls back to a stratified split.
+    With subject_independent=True, actors assigned to the training set do not
+    appear in validation or test. Validation and test are separated by clips
+    from the held-out actors.
     """
     n = len(ds)
-    labels = ds["emotion"]
+    labels = list(ds["emotion"])
 
     if subject_independent:
         actors = [_actor_from_video(v) for v in ds["video"]]
-        if all(a is not None for a in actors) and len(set(actors)) > 1:
-            uniq = sorted(set(actors))
+        if all(actor is not None for actor in actors) and len(set(actors)) > 1:
+            unique_actors = sorted(set(actors))
             rng = random.Random(seed)
-            rng.shuffle(uniq)
-            n_val = max(1, int(round(len(uniq) * val_ratio)))
-            val_actors = set(uniq[:n_val])
-            train_idx = [i for i, a in enumerate(actors) if a not in val_actors]
-            tmp_idx = [i for i, a in enumerate(actors) if a in val_actors]
-            mid = len(tmp_idx) // 2
-            val_idx=tmp_idx[:mid]
-            tst_idx=tmp_idx[mid:]
+            rng.shuffle(unique_actors)
+            n_held_out = max(1, int(round(len(unique_actors) * val_ratio)))
+            held_out_actors = set(unique_actors[:n_held_out])
 
-            print('train idx')
-            print(train_idx)
-            print('val_idx')
-            print(val_idx)
-            print('tst_idx')
-            print(tst_idx)
+            train_idx = [i for i, actor in enumerate(actors) if actor not in held_out_actors]
+            held_out_idx = [i for i, actor in enumerate(actors) if actor in held_out_actors]
+            midpoint = len(held_out_idx) // 2
+            val_idx = held_out_idx[:midpoint]
+            test_idx = held_out_idx[midpoint:]
+            return train_idx, val_idx, test_idx, True
 
-            return train_idx, val_idx, tst_idx, True
-        print("[warn] could not recover actor ids -> falling back to stratified split")
+        print("[warn] actor IDs unavailable; using a stratified sample split")
 
-    try:
-        from sklearn.model_selection import train_test_split
-
-        train_idx, val_idx = train_test_split(
-            list(range(n)), test_size=val_ratio, random_state=seed, stratify=labels
-        )
-    except Exception:
-        rng = random.Random(seed)
-        idx = list(range(n))
-        rng.shuffle(idx)
-        k = int(n * (1 - val_ratio))
-        train_idx, val_idx = idx[:k], idx[k:]
-    # Reserve a separate test split; the returned tuple is always four items.
+    # A consistent 70/15/15 split is used when actor IDs cannot be recovered.
     from sklearn.model_selection import train_test_split
 
+    all_indices = list(range(n))
     train_idx, remaining_idx = train_test_split(
-        list(range(n)), test_size=0.3, random_state=seed, stratify=labels
+        all_indices,
+        test_size=0.30,
+        random_state=seed,
+        stratify=labels,
     )
     val_idx, test_idx = train_test_split(
-        remaining_idx, test_size=0.5, random_state=seed, stratify=[labels[i] for i in remaining_idx]
+        remaining_idx,
+        test_size=0.50,
+        random_state=seed,
+        stratify=[labels[i] for i in remaining_idx],
     )
     return train_idx, val_idx, test_idx, False
