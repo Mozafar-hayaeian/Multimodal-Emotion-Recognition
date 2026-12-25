@@ -202,17 +202,23 @@ def main():
 
     ckpt = torch.load(best_path, map_location=device)
     model.classifier.load_state_dict(ckpt["classifier_state"])
-    _, val_acc, preds, targets = evaluate(model, val_loader, device, criterion)
-    print(f"\nBest val accuracy: {val_acc:.4f}")
-    try:
-        from sklearn.metrics import classification_report, confusion_matrix
 
-        print("\nClassification report:")
-        print(classification_report(test_targets, test_preds, target_names=classes, digits=4, zero_division=0))
-        print("Confusion matrix (rows=true, cols=pred):")
-        print(confusion_matrix(test_targets, test_preds))
-    except Exception:
-        pass
+    _, best_val_acc, _, _ = evaluate(model, val_loader, device, criterion)
+    print(f"\nBest validation accuracy: {best_val_acc:.4f}")
+
+    # The test set is evaluated once, after checkpoint selection is complete.
+    test_loss, test_acc, test_preds, test_targets = evaluate(
+        model, test_loader, device, criterion
+    )
+    print(f"Final test loss: {test_loss:.4f} | Final test accuracy: {test_acc:.4f}")
+
+    from sklearn.metrics import classification_report, confusion_matrix
+    print("\nTest classification report:")
+    print(classification_report(
+        test_targets, test_preds, target_names=classes, digits=4, zero_division=0
+    ))
+    print("Test confusion matrix (rows=true, cols=pred):")
+    print(confusion_matrix(test_targets, test_preds))
 
     with open(os.path.join(args.output_dir, "label_names.json"), "w") as f:
         json.dump(classes, f, ensure_ascii=False, indent=2)
