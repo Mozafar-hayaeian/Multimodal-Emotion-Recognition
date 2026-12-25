@@ -60,7 +60,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--amp", action="store_true", help="mixed precision on CUDA")
     p.add_argument("--limit", type=int, default=0, help="debug: cap #samples (0=all)")
-    p.add_argument("--cache-dir", default='./hf_cache')
+    p.add_argument("--cache-dir", default="./hf_cache")
+    p.add_argument("--dataset-path", default=None, help="Local dataset directory or Hugging Face dataset ID")
     p.add_argument("--output-dir", default="./ckpt")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     return p.parse_args()
@@ -100,7 +101,7 @@ def main():
     # ---- data ----
     print("Loading dataset mteb/RAVDESS_AV ...")
     print(args.cache_dir)
-    ds = load_ravdess(split="test", cache_dir=args.cache_dir)
+    ds = load_ravdess(split="test", cache_dir=args.cache_dir, dataset_path=args.dataset_path or "mteb/RAVDESS_AV")
     classes = label_names(ds)
     print(f"{len(ds)} clips, {len(classes)} classes: {classes}")
 
@@ -178,9 +179,8 @@ def main():
                       f"loss={running/seen:.4f} acc={correct/seen:.4f}")
 
         val_loss, val_acc, _, _ = evaluate(model, val_loader, device, criterion)
-        test_loss, test_acc, _, _ = evaluate(model, test_loader, device, criterion)
         print(f"[epoch {epoch}] train_loss={running/max(seen,1):.4f} "
-              f"train_acc={correct/max(seen,1):.4f} | val_loss={val_loss:.4f} val_acc={val_acc:.4f} | test_loss={test_loss:.4f} test_acc={test_acc:.4f}")
+              f"train_acc={correct/max(seen,1):.4f} | val_loss={val_loss:.4f} val_acc={val_acc:.4f}")
 
         if val_acc >= best_acc:
             best_acc = val_acc
@@ -208,9 +208,9 @@ def main():
         from sklearn.metrics import classification_report, confusion_matrix
 
         print("\nClassification report:")
-        print(classification_report(targets, preds, target_names=classes, digits=4, zero_division=0))
+        print(classification_report(test_targets, test_preds, target_names=classes, digits=4, zero_division=0))
         print("Confusion matrix (rows=true, cols=pred):")
-        print(confusion_matrix(targets, preds))
+        print(confusion_matrix(test_targets, test_preds))
     except Exception:
         pass
 
