@@ -1,7 +1,5 @@
 # Project Images
 
-Place the facial landmark demonstration image here using this exact filename:
+This directory contains supporting image assets used by the project notebooks.
 
-`facial-landmark-example.jpg`
-
-This image will be used in the documentation to demonstrate face detection and the 68 facial landmark points. Please use a sample image that you are allowed to publish and that does not expose private or sensitive personal information.
+The main visual results shown in the root README are stored in `results/figures/`. Use only images that are permitted to be shared and avoid publishing private or sensitive personal information.
