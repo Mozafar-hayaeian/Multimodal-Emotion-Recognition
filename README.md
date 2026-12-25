@@ -345,7 +345,3 @@ sbatch experiments/deep_audio_visual/scripts/run.sh
 - [SigLIP2](https://huggingface.co/google/siglip2-base-patch32-256)
 - [Wav2Vec2 Base](https://huggingface.co/facebook/wav2vec2-base)
 - [dlib](http://dlib.net/)
-
-## License
-
-No license has been selected for this repository yet. Until a license is added, all rights are reserved by default; do not assume the code can be reused, modified, or redistributed.
