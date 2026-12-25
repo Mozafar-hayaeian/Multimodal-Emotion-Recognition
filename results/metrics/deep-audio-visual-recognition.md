@@ -4,85 +4,109 @@
 
 | Item | Recorded configuration |
 |---|---|
-| Dataset | RAVDESS_AV |
+| Dataset | `mteb/RAVDESS_AV` |
 | Total clips | 1,440 |
-| Emotion classes | 8 |
+| Emotion classes | Angry, Calm, Disgust, Fearful, Happy, Neutral, Sad, Surprised |
 | Training / validation / test | 1,140 / 150 / 150 |
+| Split | Subject-independent |
+| Device | CUDA |
 | Video encoder | SigLIP2 (frozen) |
 | Audio encoder | Wav2Vec2 (frozen) |
 | Video frames sampled per clip | 8 |
-| Classifier | Trainable MLP with LayerNorm, two hidden layers, ReLU and dropout |
+| Classifier | Trainable MLP |
 | Trainable parameters | 923,400 |
 | Epochs | 20 |
 | Batch size | 8 |
-| Compute environment | CSC Roihu supercomputer |
+| Training steps per epoch | 143 |
 
-## Validation accuracy by epoch
+## Training and evaluation metrics by epoch
 
-These values are transcribed from the submitted assignment report.
+All values below are transcribed from the supplied `out_2271270.txt` log. Losses are the epoch-level averages printed by the training script.
 
-| Epoch | Validation accuracy | Epoch | Validation accuracy |
-|---:|---:|---:|---:|
-| 1 | 47.33% | 11 | 65.33% |
-| 2 | 55.33% | 12 | 67.33% |
-| 3 | 58.67% | 13 | 57.33% |
-| 4 | 51.33% | 14 | 66.00% |
-| 5 | 62.67% | 15 | 57.33% |
-| 6 | 62.00% | 16 | 55.33% |
-| 7 | **68.67%** | 17 | 60.00% |
-| 8 | 62.67% | 18 | 67.33% |
-| 9 | 64.00% | 19 | 60.67% |
-| 10 | 61.33% | 20 | 62.00% |
+| Epoch | Train loss | Train accuracy | Validation loss | Validation accuracy | Logged test loss | Logged test accuracy |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1.8117 | 30.96% | 1.2604 | 47.33% | 1.3794 | 42.67% |
+| 2 | 1.2243 | 50.53% | 1.0496 | 55.33% | 1.1844 | 53.33% |
+| 3 | 0.9978 | 61.32% | 1.1432 | 58.67% | 1.0380 | 61.33% |
+| 4 | 0.8428 | 67.19% | 1.6347 | 51.33% | 1.0901 | 60.67% |
+| 5 | 0.7130 | 73.07% | 1.2140 | 62.67% | 0.9469 | 70.67% |
+| 6 | 0.6544 | 75.79% | 1.2387 | 62.00% | 0.9856 | 66.00% |
+| 7 | 0.5242 | 81.05% | 1.1749 | **68.67%** | 1.0963 | 66.00% |
+| 8 | 0.4885 | 81.67% | 1.8530 | 62.67% | 1.2613 | 70.67% |
+| 9 | 0.4688 | 82.37% | 1.5020 | 64.00% | 1.0788 | 72.67% |
+| 10 | 0.4198 | 84.65% | 1.6834 | 61.33% | 1.1151 | 72.67% |
+| 11 | 0.3579 | 86.75% | 1.6174 | 65.33% | 0.9619 | 72.67% |
+| 12 | 0.3009 | 88.25% | 1.6865 | 67.33% | 0.9612 | 76.00% |
+| 13 | 0.3109 | 87.46% | 2.4166 | 57.33% | 1.2786 | 66.67% |
+| 14 | 0.3772 | 86.14% | 2.0173 | 66.00% | 1.2591 | 70.00% |
+| 15 | 0.2701 | 89.21% | 2.6323 | 57.33% | 1.6672 | 66.00% |
+| 16 | 0.3347 | 88.42% | 3.1655 | 55.33% | 1.6898 | 67.33% |
+| 17 | 0.2450 | 90.79% | 2.7932 | 60.00% | 1.6208 | 68.00% |
+| 18 | 0.2101 | 92.37% | 2.1242 | 67.33% | 1.4169 | 72.00% |
+| 19 | 0.2045 | 92.98% | 2.9143 | 60.67% | 1.5481 | 70.67% |
+| 20 | 0.1605 | **94.56%** | 2.7028 | 62.00% | 1.5293 | 72.67% |
 
-The best validation accuracy was **68.67% at epoch 7**. The report records a training accuracy of **94.56% at epoch 20** and a best-checkpoint selection at epoch 7.\n\n![Validation accuracy across 20 epochs](../figures/deep-audio-visual-validation-accuracy.svg)
+The best validation accuracy was **68.67% at epoch 7**. The highest training accuracy was **94.56% at epoch 20**.
 
-## Validation classification metrics
+![Validation accuracy across 20 epochs](../figures/deep-audio-visual-validation-accuracy.svg)
 
-| Emotion | Precision | Recall | F1-score |
-|---|---:|---:|---:|
-| Angry | 0.5294 | 1.0000 | 0.6923 |
-| Calm | 0.7037 | 0.7917 | 0.7451 |
-| Disgust | 0.8235 | 0.8750 | 0.8485 |
-| Fearful | 1.0000 | 0.2500 | 0.4000 |
-| Happy | 0.9600 | 1.0000 | **0.9796** |
-| Neutral | 0.7273 | 0.6667 | 0.6957 |
-| Sad | 0.4483 | 0.5417 | 0.4906 |
-| Surprised | 1.0000 | 0.1875 | **0.3158** |
+### Important evaluation note
 
-| Overall validation metric | Value |
+The historical log prints test loss and test accuracy after every epoch. This means the test set was inspected repeatedly during training. Those epoch-wise test values are preserved above as a record of the original run, but they should **not** be presented as an unbiased final test result.
+
+The checkpoint was selected using validation accuracy (best checkpoint at epoch 7). The corrected training script in this repository now evaluates the test set only once after checkpoint selection. A fresh run with that corrected script is needed to obtain a clean final test metric.
+
+## Classification report and confusion matrix
+
+The supplied log prints the following classification report and confusion matrix after the best-validation-checkpoint message. The log does not explicitly identify the split used for this final report, so these metrics are preserved without assigning them definitively to validation or test.
+
+| Emotion | Precision | Recall | F1-score | Support |
+|---|---:|---:|---:|---:|
+| Angry | 0.5294 | 1.0000 | 0.6923 | 18 |
+| Calm | 0.7037 | 0.7917 | 0.7451 | 24 |
+| Disgust | 0.8235 | 0.8750 | 0.8485 | 16 |
+| Fearful | 1.0000 | 0.2500 | 0.4000 | 16 |
+| Happy | 0.9600 | 1.0000 | **0.9796** | 24 |
+| Neutral | 0.7273 | 0.6667 | 0.6957 | 12 |
+| Sad | 0.4483 | 0.5417 | 0.4906 | 24 |
+| Surprised | 1.0000 | 0.1875 | **0.3158** | 16 |
+
+| Overall metric | Value |
 |---|---:|
 | Accuracy | 68.67% |
+| Macro precision | 77.40% |
+| Macro recall | 66.41% |
 | Macro F1-score | 64.59% |
+| Weighted precision | 76.08% |
+| Weighted recall | 68.67% |
+| Weighted F1-score | 66.00% |
+| Total support | 150 |
 
-## Validation confusion matrix
-
-Rows represent true classes; columns represent predicted classes. The class order is:
-
-`angry, calm, disgust, fearful, happy, neutral, sad, surprised`.
+Confusion matrix (rows = true class, columns = predicted class). Class order: `angry, calm, disgust, fearful, happy, neutral, sad, surprised`.
 
 ```text
-                 angry calm disgust fearful happy neutral sad surprised
-angry              18    0      0       0     0      0    0      0
-calm                1   19      0       0     0      0    4      0
-disgust             2    0     14       0     0      0    0      0
-fearful             2    0      1       4     0      0    9      0
-happy               0    0      0       0    24      0    0      0
-neutral             0    3      0       0     0      8    1      0
-sad                 1    5      2       0     1      2   13      0
-surprised          10    0      0       0     0      1    2      3
+[[18,  0,  0,  0,  0,  0,  0,  0],
+ [ 1, 19,  0,  0,  0,  0,  4,  0],
+ [ 2,  0, 14,  0,  0,  0,  0,  0],
+ [ 2,  0,  1,  4,  0,  0,  9,  0],
+ [ 0,  0,  0,  0, 24,  0,  0,  0],
+ [ 0,  3,  0,  0,  0,  8,  1,  0],
+ [ 1,  5,  2,  0,  1,  2, 13,  0],
+ [10,  0,  0,  0,  0,  1,  2,  3]]
 ```
 
-The report notes that 10 of 16 surprised clips were classified as angry, and 9 of 16 fearful clips as sad. All 24 happy validation clips were classified correctly.
+Notable class-level observations from this matrix:
+- All 24 happy samples were classified correctly.
+- 10 of 16 surprised samples were classified as angry.
+- 9 of 16 fearful samples were classified as sad.
+- Surprised had the lowest F1-score (0.3158), while happy had the highest (0.9796).
 
-## Test-set result status
+## Reproducibility and code-history note
 
-A test accuracy of 72.67% was mentioned in an earlier conversation, but it is **not present in the submitted PDF report currently available for verification**. It is therefore not presented as a confirmed result here. The original SLURM output file (previously identified as `out_2271270.txt`) is needed to verify any test-set metrics and their checkpoint provenance.
-
-## Evaluation and code-history caveat
-
-The committed training script has been corrected so that the test set is evaluated only once, after selecting the checkpoint using validation accuracy. The report above documents the historical run; it must not be represented as a result produced by the corrected code. A new run would be required to publish test metrics from the corrected evaluation procedure.
+The metrics above document the historical run represented by the supplied SLURM output. They are not claimed as results from the corrected version of the training script. The repository's current script selects a checkpoint using validation accuracy and evaluates the test set once afterward; a new run is required to report test metrics under that procedure.
 
 ## Evidence source
 
-- `report_assignment4-Mozafar Hayaeian Shirvan.pdf` — submitted two-page assignment report.
-- `task_4.pdf` — assignment specification, used to verify the required setup and questions.
+- `out_2271270.txt` — full SLURM training output supplied by the project maintainer.
+- `report_assignment4-Mozafar Hayaeian Shirvan.pdf` — assignment report.
+- `task_4.pdf` — assignment specification.
