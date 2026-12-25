@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-labelledby="title desc">
+  <title id="title">Validation accuracy across 20 training epochs</title>
+  <desc id="desc">Line chart transcribed from the Assignment 4 report. The highest validation accuracy is 68.67 percent at epoch 7.</desc>
+  <rect width="1000" height="560" fill="#ffffff"/>
+  <text x="500" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#172033">Validation Accuracy by Epoch</text>
+  <text x="500" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#596579">Deep audio-visual emotion recognition · historical Roihu run</text>
+  <g stroke="#dce2ea" stroke-width="1">
+    <line x1="100" y1="430" x2="930" y2="430"/><line x1="100" y1="350" x2="930" y2="350"/>
+    <line x1="100" y1="270" x2="930" y2="270"/><line x1="100" y1="190" x2="930" y2="190"/>
+    <line x1="100" y1="110" x2="930" y2="110"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="13" fill="#596579" text-anchor="end">
+    <text x="88" y="435">40%</text><text x="88" y="355">50%</text><text x="88" y="275">60%</text><text x="88" y="195">70%</text><text x="88" y="115">80%</text>
+  </g>
+  <g stroke="#596579" stroke-width="1.5"><line x1="100" y1="110" x2="100" y2="430"/><line x1="100" y1="430" x2="930" y2="430"/></g>
+  <polyline fill="none" stroke="#2864b4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="100,371.36 143.68,306.64 187.37,279.04 231.05,337.36 274.74,250.64 318.42,256 362.11,202.64 405.79,250.64 449.47,232 493.16,253.36 536.84,227.36 580.53,254.56 624.21,302.56 667.89,222 711.58,299.36 755.26,317.36 798.95,270 842.63,227.36 886.32,281.44 930,270"/>
+  <g fill="#2864b4">
+    <circle cx="100" cy="371.36" r="5"/><circle cx="143.68" cy="306.64" r="5"/><circle cx="187.37" cy="279.04" r="5"/><circle cx="231.05" cy="337.36" r="5"/><circle cx="274.74" cy="250.64" r="5"/><circle cx="318.42" cy="256" r="5"/><circle cx="405.79" cy="250.64" r="5"/><circle cx="449.47" cy="232" r="5"/><circle cx="493.16" cy="253.36" r="5"/><circle cx="536.84" cy="227.36" r="5"/><circle cx="580.53" cy="254.56" r="5"/><circle cx="624.21" cy="302.56" r="5"/><circle cx="667.89" cy="222" r="5"/><circle cx="711.58" cy="299.36" r="5"/><circle cx="755.26" cy="317.36" r="5"/><circle cx="798.95" cy="270" r="5"/><circle cx="842.63" cy="227.36" r="5"/><circle cx="886.32" cy="281.44" r="5"/><circle cx="930" cy="270" r="5"/>
+  </g>
+  <circle cx="362.11" cy="202.64" r="9" fill="#d97706" stroke="#ffffff" stroke-width="3"/>
+  <path d="M362 190 L362 143 L430 143" fill="none" stroke="#d97706" stroke-width="2"/>
+  <text x="438" y="148" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#9a4d00">Best: 68.67% · Epoch 7</text>
+  <g font-family="Arial, sans-serif" font-size="12" fill="#596579" text-anchor="middle">
+    <text x="100" y="455">1</text><text x="143.68421052631578" y="455">2</text><text x="187.36842105263156" y="455">3</text><text x="231.05263157894737" y="455">4</text><text x="274.7368421052631" y="455">5</text><text x="318.42105263157896" y="455">6</text><text x="362.10526315789474" y="455">7</text><text x="405.7894736842105" y="455">8</text><text x="449.4736842105263" y="455">9</text><text x="493.1578947368421" y="455">10</text><text x="536.8421052631579" y="455">11</text><text x="580.5263157894736" y="455">12</text><text x="624.2105263157895" y="455">13</text><text x="667.8947368421052" y="455">14</text><text x="711.578947368421" y="455">15</text><text x="755.2631578947368" y="455">16</text><text x="798.9473684210526" y="455">17</text><text x="842.6315789473684" y="455">18</text><text x="886.3157894736842" y="455">19</text><text x="930" y="455">20</text>
+  </g>
+  <text x="515" y="495" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#172033">Epoch</text>
+  <text x="28" y="270" transform="rotate(-90 28 270)" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#172033">Validation accuracy</text>
+  <text x="500" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#7b8494">Values transcribed from report_assignment4-Mozafar Hayaeian Shirvan.pdf</text>
+</svg>
