@@ -1,0 +1,12 @@
+# Main environment for the classical facial, speech, and feature-fusion notebooks.
+# Use Python 3.10. The deep audio-visual pipeline has a separate requirements file.
+numpy
+scipy
+pandas
+matplotlib
+scikit-learn
+scikit-image
+dlib
+librosa
+python_speech_features
+jupyterlab
