@@ -33,7 +33,7 @@ The saved result recorded for the fused test split is:
  [ 1, 24]]
 ```
 
-The class-label order is not reproduced here because the cleared notebook in the current repository does not preserve the original printed label ordering.
+The class-label order is 1 = happy and 2 = sadness. The first row is happy and the second row is sadness.
 
 ## Subject-independent evaluation
 
@@ -48,11 +48,11 @@ Per-subject fold values are intentionally omitted: the current committed noteboo
 - The current notebook is `notebooks/03_multimodal_feature_fusion.ipynb`.
 - The feature matrices are loaded from `data/feature-matrices/lab3_data.mat`.
 - The notebook currently contains code but no saved execution outputs.
-- The numerical results above are retained from the previously supplied original exercise results/conversation record; they have not been independently regenerated from the committed notebook in this session.
+- The numerical results above are transcribed from the original exercise outputs supplied in the conversation. They have not been independently regenerated from the committed notebook in this session.
 - Do not interpret the 98% fixed-split result and the 93% LOSO average as the same evaluation protocol. LOSO is the subject-independent evaluation.
 
 ## Current limitations
 
 - The current notebook does not save per-subject LOSO metrics to a CSV.
 - Precision, recall, and F1 for the fixed split are not included in the currently available evidence.
-- The original class ordering for the fixed-split confusion matrix needs to be recovered before assigning emotion names to its rows and columns.
+- The class ordering for the fixed-split confusion matrices is confirmed: 1 = happy and 2 = sadness.
