@@ -24,7 +24,16 @@ The experiment combines visual facial features and prosodic audio features. PCA 
 
 The fused model's recorded training accuracy was 100%, and its recorded test accuracy was 98%.
 
-### Confusion matrix
+### Confusion matrices
+
+Training confusion matrix:
+
+```text
+[[25,  0],
+ [ 0, 25]]
+```
+
+Testing confusion matrix:
 
 The saved result recorded for the fused test split is:
 
@@ -41,7 +50,20 @@ The notebook implements 10-fold LOSO evaluation. For each held-out subject, the 
 
 **Recorded average LOSO accuracy: 93%.**
 
-Per-subject fold values are intentionally omitted: the current committed notebook has cleared outputs, and the original fold-by-fold output has not yet been reattached for direct verification.
+| Subject ID | Test accuracy |
+|---:|---:|
+| 1 | 90% |
+| 2 | 80% |
+| 3 | 100% |
+| 4 | 90% |
+| 5 | 90% |
+| 7 | 100% |
+| 8 | 100% |
+| 9 | 100% |
+| 10 | 80% |
+| 12 | 100% |
+
+The combined dataset contains 100 samples and the subject IDs are 1, 2, 3, 4, 5, 7, 8, 9, 10, and 12.
 
 ## Evidence and reproducibility notes
 
@@ -53,6 +75,6 @@ Per-subject fold values are intentionally omitted: the current committed noteboo
 
 ## Current limitations
 
-- The current notebook does not save per-subject LOSO metrics to a CSV.
+- The current notebook does not save per-subject LOSO metrics to a CSV; the fold results above are preserved from the original output supplied by the user.
 - Precision, recall, and F1 for the fixed split are not included in the currently available evidence.
 - The class ordering for the fixed-split confusion matrices is confirmed: 1 = happy and 2 = sadness.
