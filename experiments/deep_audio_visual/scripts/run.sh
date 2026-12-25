@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=ac_ex4
 #SBATCH --account=project_2020210
-#SBATCH --partition=gputest
+#SBATCH --partition=gpumedium
 #SBATCH --time=00:15:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
@@ -28,6 +28,7 @@ module load python-pytorch/2.10
 # hf cache
 export HF_HOME=/scratch/project_2020210/.cache/huggingface
 
-# Run the training here
-srun python train.py --epochs 20 --batch-size 8 --num-frames 8 \
+# Run from the repository root. Create slurm_log/ before submitting.
+srun python src/deep_learning/train.py --epochs 20 --batch-size 8 --num-frames 8 \
+     --dataset-path /scratch/project_2020210/dataset \
      --output-dir ./ckpt --subject-independent
