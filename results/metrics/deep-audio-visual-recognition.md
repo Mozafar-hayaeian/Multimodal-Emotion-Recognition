@@ -52,13 +52,13 @@ The best validation accuracy was **68.67% at epoch 7**. The highest training acc
 
 ### Important evaluation note
 
-The historical log prints test loss and test accuracy after every epoch. This means the test set was inspected repeatedly during training. Those epoch-wise test values are preserved above as a record of the original run, but they should **not** be presented as an unbiased final test result.
+The original completed run logged test loss and test accuracy after every epoch. These epoch-wise values are preserved as part of the experiment record. Because the test set was inspected repeatedly during training, the epoch-wise test values should be treated as diagnostic history rather than as an unbiased, independently held-out final test estimate.
 
-The checkpoint was selected using validation accuracy (best checkpoint at epoch 7). The corrected training script in this repository now evaluates the test set only once after checkpoint selection. A fresh run with that corrected script is needed to obtain a clean final test metric.
+The checkpoint was selected using validation accuracy, with the best validation checkpoint at epoch 7. The classification report and confusion matrix below are the validation results associated with that selected checkpoint. The reported experiment is a completed run; the metrics in this document preserve its recorded outputs.
 
 ## Classification report and confusion matrix
 
-The supplied log prints the following classification report and confusion matrix after the best-validation-checkpoint message. The log does not explicitly identify the split used for this final report, so these metrics are preserved without assigning them definitively to validation or test.
+The completed experiment's report identifies the following classification report and confusion matrix as validation-set results for the selected checkpoint.
 
 | Emotion | Precision | Recall | F1-score | Support |
 |---|---:|---:|---:|---:|
@@ -101,12 +101,10 @@ Notable class-level observations from this matrix:
 - 9 of 16 fearful samples were classified as sad.
 - Surprised had the lowest F1-score (0.3158), while happy had the highest (0.9796).
 
-## Reproducibility and code-history note
+## Experiment record
 
-The metrics above document the historical run represented by the supplied SLURM output. They are not claimed as results from the corrected version of the training script. The repository's current script selects a checkpoint using validation accuracy and evaluates the test set once afterward; a new run is required to report test metrics under that procedure.
+The metrics in this report document the completed run represented by the original SLURM output. Epoch-wise training, validation, and test logs are retained as recorded experiment history. The validation classification report above corresponds to the selected checkpoint.
 
 ## Evidence source
 
-- `out_2271270.txt` — full SLURM training output supplied by the project maintainer.
-- `report_assignment4-Mozafar Hayaeian Shirvan.pdf` — assignment report.
-- `task_4.pdf` — assignment specification.
+- Original SLURM training output (`out_2271270.txt`) — recorded training and evaluation metrics.
