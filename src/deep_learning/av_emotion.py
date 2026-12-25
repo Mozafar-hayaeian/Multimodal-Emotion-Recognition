@@ -72,7 +72,7 @@ def load_audio(audio_field, target_sr=TARGET_SR):
 # ---------------------------------------------------------------------------
 # Dataset loading
 # ---------------------------------------------------------------------------
-def load_ravdess(split: str = "test", cache_dir: Optional[str] = None):
+def load_ravdess(split: str = "test", cache_dir: Optional[str] = None, dataset_path: str = DATASET_ID):
     """Load mteb/RAVDESS_AV. Only a `test` split exists (~1440 clips).
 
     Audio is resampled to 16 kHz; the video column is kept *undecoded*
@@ -81,7 +81,7 @@ def load_ravdess(split: str = "test", cache_dir: Optional[str] = None):
     """
     from datasets import load_dataset, Audio
 
-    ds = load_dataset('/scratch/project_2020210/dataset', split=split)
+    ds = load_dataset(dataset_path, split=split, cache_dir=cache_dir)
     ds = ds.cast_column("audio", Audio(decode=False))
     try:
         from datasets import Video
@@ -358,16 +358,16 @@ class AVEmotionModel(nn.Module):
         # Implement your classifier here
         #######################################################
 
- self.classifier = nn.Sequential(
-    nn.LayerNorm(self.video_dim + self.audio_dim),
-    nn.Linear(self.video_dim + self.audio_dim, hidden_dim),
-    nn.ReLU(),
-    nn.Dropout(dropout),
-    nn.Linear(hidden_dim, hidden_dim // 2),
-    nn.ReLU(),
-    nn.Dropout(dropout),
-    nn.Linear(hidden_dim // 2, num_classes),
-)
+        self.classifier = nn.Sequential(
+            nn.LayerNorm(self.video_dim + self.audio_dim),
+            nn.Linear(self.video_dim + self.audio_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, num_classes),
+        )
 
         if freeze:
             for p in self.video_model.parameters():
@@ -478,4 +478,13 @@ def make_split(ds, val_ratio: float = 0.2, seed: int = 42, subject_independent: 
         rng.shuffle(idx)
         k = int(n * (1 - val_ratio))
         train_idx, val_idx = idx[:k], idx[k:]
-    return train_idx, val_idx, False
+    # Reserve a separate test split; the returned tuple is always four items.
+    from sklearn.model_selection import train_test_split
+
+    train_idx, remaining_idx = train_test_split(
+        list(range(n)), test_size=0.3, random_state=seed, stratify=labels
+    )
+    val_idx, test_idx = train_test_split(
+        remaining_idx, test_size=0.5, random_state=seed, stratify=[labels[i] for i in remaining_idx]
+    )
+    return train_idx, val_idx, test_idx, False
