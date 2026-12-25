@@ -260,9 +260,10 @@ python -m pip install --upgrade pip
 python -m pip install numpy scipy pandas matplotlib scikit-learn scikit-image dlib librosa python_speech_features jupyter
 ```
 
-Launch Jupyter:
+Launch Jupyter from the `notebooks/` directory so the notebooks' relative paths resolve to the repository's `src/`, `data/`, `docs/`, and `models/` directories:
 
 ```bash
+cd notebooks
 jupyter lab
 ```
 
